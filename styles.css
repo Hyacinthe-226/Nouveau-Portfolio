@@ -166,6 +166,10 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .gallery-item::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 55%, rgba(8,24,39,.72)); opacity: .8; }
 .gallery-item span { position: absolute; z-index: 2; left: 18px; bottom: 16px; color: white; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; }
 .gallery-item:hover img { transform: scale(1.025); }
+.gallery-video { display: flex; flex-direction: column; background: var(--navy); }
+.gallery-video::after { display: none; }
+.gallery-video video { flex: 1 1 auto; width: 100%; min-height: 0; object-fit: contain; background: #000; }
+.gallery-video figcaption { flex: 0 0 auto; padding: 12px 18px; color: white; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; }
 
 .offers-section { background: var(--navy); color: white; }
 .offers-section .section-heading h2 { max-width: 760px; margin-inline: auto; }
