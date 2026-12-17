@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#081827">
+  <meta name="description" content="Analysez les marchés et consignez vos scénarios de trading.">
+  <title>Analyse de marché | Portfolio Trader</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;family=Playfair+Display:wght@700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="analysis-page">
+  <header class="site-header" id="top">
+    <nav class="nav container" aria-label="Navigation principale">
+      <a class="brand" href="index.html#accueil" aria-label="Retour au portfolio">
+        <span class="brand-mark">Y</span>
+        <span>Portfolio</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-menu" aria-label="Ouvrir le menu">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="nav-menu" id="nav-menu">
+        <a href="index.html#accueil">Accueil</a>
+        <a href="index.html#apropos">À propos</a>
+        <a href="index.html#trading">Trading</a>
+        <a href="index.html#recaps">Recaps</a>
+        <a class="nav-analysis-cta" href="analyse.html" aria-current="page">Analyse de marché</a>
+        <a href="index.html#contact">Contact</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="analysis-page-main">
+    <section class="section analysis-section" id="analysis">
+      <div class="container">
+        <div class="section-heading analysis-heading reveal">
+          <p class="eyebrow">Espace d'analyse</p>
+          <h1>Analyse de marché</h1>
+          <p>Explorez les marchés. Analysez les prix. Construisez votre stratégie.</p>
+        </div>
+
+        <div class="analysis-workspace reveal">
+          <div class="chart-toolbar">
+            <div class="instrument-controls">
+              <label class="sr-only" for="symbol-search">Rechercher un instrument</label>
+              <input id="symbol-search" type="search" list="market-symbols" placeholder="Rechercher un symbole (ex. NASDAQ:AAPL)" autocomplete="off">
+              <datalist id="market-symbols">
+                <option value="OANDA:XAUUSD"></option>
+                <option value="FX:EURUSD"></option>
+                <option value="FX:GBPUSD"></option>
+                <option value="FX:USDJPY"></option>
+                <option value="BINANCE:BTCUSDT"></option>
+                <option value="CAPITALCOM:US100"></option>
+                <option value="CAPITALCOM:US30"></option>
+              </datalist>
+              <button class="analysis-button" id="load-symbol" type="button">Charger le marché</button>
+            </div>
+            <div class="timeframe-controls" role="group" aria-label="Unité de temps du graphique">
+              <button type="button" data-timeframe="1">M1</button>
+              <button type="button" data-timeframe="5">M5</button>
+              <button type="button" data-timeframe="15">M15</button>
+              <button type="button" data-timeframe="30">M30</button>
+              <button type="button" data-timeframe="60">H1</button>
+              <button type="button" data-timeframe="240">H4</button>
+              <button type="button" data-timeframe="D" class="selected">D1</button>
+              <button type="button" data-timeframe="W">W1</button>
+              <button type="button" data-timeframe="M">MN</button>
+            </div>
+          </div>
+
+          <div class="chart-heading">
+            <div>
+              <span class="chart-label">Marché sélectionné</span>
+              <h2 id="active-symbol">OANDA:XAUUSD</h2>
+            </div>
+            <div class="indicator-control">
+              <label for="indicator-select">Indicateur rapide</label>
+              <select id="indicator-select">
+                <option value="">Choisir un indicateur</option>
+                <option value="STD;RSI">RSI</option>
+                <option value="STD;MACD">MACD</option>
+                <option value="STD;SMA">Moyenne mobile (SMA)</option>
+                <option value="STD;EMA">EMA</option>
+                <option value="STD;Bollinger Bands">Bandes de Bollinger</option>
+                <option value="STD;Volume">Volume</option>
+              </select>
+              <button class="analysis-button secondary" id="add-indicator" type="button">Appliquer</button>
+              <button class="analysis-button secondary" id="chart-fullscreen" type="button" aria-label="Afficher le graphique en plein écran" aria-pressed="false">Plein écran</button>
+              <span class="chart-fullscreen-message" id="chart-fullscreen-message" role="status" aria-live="polite"></span>
+            </div>
+          </div>
+
+          <div class="chart-layout">
+            <div class="tradingview-widget-container" id="tradingview-chart" aria-label="Graphique TradingView interactif"></div>
+          </div>
+          <p class="chart-disclaimer">Les données de marché et la disponibilité des instruments dépendent de TradingView et peuvent varier selon le symbole ou la région. Les dessins du graphique ne sont pas enregistrés avec votre analyse.</p>
+        </div>
+
+        <section class="analysis-editor reveal" aria-labelledby="analysis-form-title">
+          <div class="analysis-subheading">
+            <div>
+              <p class="eyebrow">Journal de trading</p>
+              <h2 id="analysis-form-title">Mon analyse de marché</h2>
+            </div>
+            <p>Enregistrez votre scénario et retrouvez-le dans ce navigateur.</p>
+          </div>
+          <form id="analysis-form">
+            <input id="analysis-id" type="hidden">
+            <div class="analysis-fields">
+              <label>Actif
+                <input name="asset" id="analysis-asset" type="text" required maxlength="40" placeholder="Ex. XAUUSD">
+              </label>
+              <label>Tendance du marché
+                <select name="trend" required>
+                  <option value="">Choisir une tendance</option>
+                  <option value="Bullish">Haussière</option>
+                  <option value="Bearish">Baissière</option>
+                  <option value="Neutral">Neutre</option>
+                </select>
+              </label>
+              <label>Structure du marché
+                <input name="structure" type="text" maxlength="160" placeholder="Ex. Sommets et creux ascendants">
+              </label>
+              <label>Unité de temps
+                <select name="timeframe" required>
+                  <option value="M1">M1</option><option value="M5">M5</option><option value="M15">M15</option>
+                  <option value="M30">M30</option><option value="H1">H1</option><option value="H4">H4</option>
+                  <option value="D1" selected>D1</option><option value="W1">W1</option><option value="MN">MN</option>
+                </select>
+              </label>
+              <label class="field-wide">Zone d'intérêt
+                <input name="zone" type="text" maxlength="160" placeholder="Zone de prix ou niveau">
+              </label>
+              <label>Scénario haussier
+                <textarea name="bullish" rows="3" maxlength="1000" placeholder="Qu'est-ce qui confirmerait une hausse ?"></textarea>
+              </label>
+              <label>Scénario baissier
+                <textarea name="bearish" rows="3" maxlength="1000" placeholder="Qu'est-ce qui confirmerait une baisse ?"></textarea>
+              </label>
+              <label>Prix d'entrée
+                <input name="entry" type="text" inputmode="decimal" maxlength="40" placeholder="Facultatif">
+              </label>
+              <label>Stop loss
+                <input name="stopLoss" type="text" inputmode="decimal" maxlength="40" placeholder="Niveau d'invalidation">
+              </label>
+              <label>Take profit
+                <input name="takeProfit" type="text" inputmode="decimal" maxlength="40" placeholder="Objectif de prix">
+              </label>
+              <label>Risque/rendement
+                <input name="riskReward" type="text" maxlength="40" placeholder="Ex. 1:2">
+              </label>
+              <label class="field-wide">Notes personnelles
+                <textarea name="notes" rows="4" maxlength="2000" placeholder="Observations et commentaires"></textarea>
+              </label>
+            </div>
+            <div class="analysis-form-actions">
+              <p id="analysis-message" role="status" aria-live="polite"></p>
+              <div>
+                <button class="analysis-button secondary" id="cancel-edit" type="button" hidden>Annuler la modification</button>
+                <button class="analysis-button primary" type="submit">Enregistrer l'analyse</button>
+              </div>
+            </div>
+          </form>
+        </section>
+
+        <section class="analysis-history reveal" aria-labelledby="history-title">
+          <div class="analysis-subheading">
+            <div>
+              <p class="eyebrow">Scénarios enregistrés</p>
+              <h2 id="history-title">Historique des analyses</h2>
+            </div>
+          </div>
+          <div class="history-filters">
+            <label>Rechercher un actif
+              <input id="history-search" type="search" placeholder="Filtrer par actif">
+            </label>
+            <label>Date de création
+              <input id="history-date" type="date">
+            </label>
+            <label>Statut
+              <select id="history-status">
+                <option value="">Tous les statuts</option>
+                <option value="Active">Active</option><option value="Validated">Validée</option><option value="Invalidated">Invalidée</option><option value="Archived">Archivée</option>
+              </select>
+            </label>
+          </div>
+          <div class="history-list" id="analysis-history-list" aria-live="polite"></div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <a class="brand footer-brand" href="index.html#accueil"><span class="brand-mark">Y</span><span>Portfolio</span></a>
+      <p>Analyse de marché &amp; trading</p>
+      <a class="back-to-top" href="#top" aria-label="Retour en haut">↑</a>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
