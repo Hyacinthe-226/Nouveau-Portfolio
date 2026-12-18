@@ -151,6 +151,8 @@ const analysisForm = document.getElementById("analysis-form");
 const analysisMessage = document.getElementById("analysis-message");
 const historyList = document.getElementById("analysis-history-list");
 const ANALYSIS_STORAGE_KEY = "portfolio-market-analyses-v1";
+const CHART_STORAGE_KEY = "portfolio-market-chart-v1";
+const ANALYSIS_DRAFT_STORAGE_KEY = "portfolio-market-analysis-draft-v1";
 const timeframeLabels = {
   "1": "M1", "5": "M5", "15": "M15", "30": "M30",
   "60": "H1", "240": "H4", D: "D1", W: "W1", M: "MN"
@@ -177,6 +179,42 @@ const statusLabels = {
   Invalidated: "Invalidée",
   Archived: "Archivée"
 };
+
+function readJsonStorage(key, fallback) {
+  try {
+    const stored = localStorage.getItem(key);
+    return stored ? JSON.parse(stored) : fallback;
+  } catch (error) {
+    return fallback;
+  }
+}
+
+function saveJsonStorage(key, value) {
+  localStorage.setItem(key, JSON.stringify(value));
+}
+
+function persistChartState() {
+  try {
+    saveJsonStorage(CHART_STORAGE_KEY, {
+      symbol: chartSymbol,
+      timeframe: chartTimeframe,
+      studies: chartStudies
+    });
+  } catch (error) {
+    showAnalysisMessage("Impossible d'enregistrer la configuration du graphique dans ce navigateur.", true);
+  }
+}
+
+function persistAnalysisDraft() {
+  if (!analysisForm) return;
+  try {
+    const draft = Object.fromEntries(new FormData(analysisForm).entries());
+    draft.editingId = document.getElementById("analysis-id").value;
+    saveJsonStorage(ANALYSIS_DRAFT_STORAGE_KEY, draft);
+  } catch (error) {
+    showAnalysisMessage("Impossible d'enregistrer le brouillon de l'analyse.", true);
+  }
+}
 
 function showAnalysisMessage(message, isError) {
   analysisMessage.textContent = message;
@@ -215,6 +253,7 @@ function renderTradingViewChart() {
   timeframeButtons.forEach((button) => {
     button.classList.toggle("selected", button.dataset.timeframe === chartTimeframe);
   });
+  persistChartState();
 }
 
 function resolveSymbol(value) {
@@ -232,6 +271,7 @@ function loadRequestedSymbol() {
   }
   chartSymbol = requested;
   renderTradingViewChart();
+  persistChartState();
   showAnalysisMessage("", false);
 }
 
@@ -247,12 +287,14 @@ timeframeButtons.forEach((button) => {
   button.addEventListener("click", () => {
     chartTimeframe = button.dataset.timeframe;
     renderTradingViewChart();
+    persistChartState();
   });
 });
 
 document.getElementById("add-indicator").addEventListener("click", () => {
   chartStudies = indicatorSelect.value ? [indicatorSelect.value] : [];
   renderTradingViewChart();
+  persistChartState();
 });
 
 function updateChartFullscreenState() {
@@ -436,6 +478,7 @@ function editAnalysis(analysis) {
   document.getElementById("analysis-asset").value = analysis.asset;
   document.getElementById("cancel-edit").hidden = false;
   document.getElementById("analysis-form-title").textContent = "Modifier l'analyse de marché";
+  persistAnalysisDraft();
   analysisForm.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
@@ -445,7 +488,16 @@ function resetAnalysisForm() {
   document.getElementById("analysis-asset").value = chartSymbol.split(":").pop();
   document.getElementById("cancel-edit").hidden = true;
   document.getElementById("analysis-form-title").textContent = "Mon analyse de marché";
+  try {
+    localStorage.removeItem(ANALYSIS_DRAFT_STORAGE_KEY);
+  } catch (error) {
+    showAnalysisMessage("Impossible d'effacer le brouillon enregistré.", true);
+  }
 }
+
+analysisForm.addEventListener("input", persistAnalysisDraft);
+analysisForm.addEventListener("change", persistAnalysisDraft);
+window.addEventListener("beforeunload", persistAnalysisDraft);
 
 analysisForm.addEventListener("submit", (event) => {
   event.preventDefault();
@@ -497,7 +549,39 @@ try {
   analysisForm.querySelector('button[type="submit"]').disabled = true;
 }
 
-document.getElementById("analysis-asset").value = chartSymbol.split(":").pop();
+const savedChartState = readJsonStorage(CHART_STORAGE_KEY, null);
+if (savedChartState && typeof savedChartState === "object") {
+  if (typeof savedChartState.symbol === "string" && savedChartState.symbol.trim()) {
+    chartSymbol = savedChartState.symbol;
+  }
+  if (typeof savedChartState.timeframe === "string") {
+    chartTimeframe = savedChartState.timeframe;
+  }
+  if (Array.isArray(savedChartState.studies)) {
+    chartStudies = savedChartState.studies;
+  }
+  if (chartStudies.length) {
+    indicatorSelect.value = chartStudies[0];
+  }
+}
+
+const savedDraft = readJsonStorage(ANALYSIS_DRAFT_STORAGE_KEY, null);
+if (savedDraft && typeof savedDraft === "object") {
+  const editingId = savedDraft.editingId || "";
+  delete savedDraft.editingId;
+  Object.entries(savedDraft).forEach(([name, value]) => {
+    const field = analysisForm.elements.namedItem(name);
+    if (field) field.value = value;
+  });
+  if (editingId) {
+    document.getElementById("analysis-id").value = editingId;
+    document.getElementById("cancel-edit").hidden = false;
+    document.getElementById("analysis-form-title").textContent = "Modifier l'analyse de marché";
+  }
+} else {
+  document.getElementById("analysis-asset").value = chartSymbol.split(":").pop();
+}
+
 renderTradingViewChart();
 renderAnalysisHistory();
 }
